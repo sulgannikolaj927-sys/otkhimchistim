@@ -159,3 +159,7 @@ section[id], [id="main"], [id="zayavka"], [id="kviz"], [id="uslugi"], [id="rabot
 @media (max-width:900px){
   #zayavka, #zayavka input, #zayavka select, #zayavka textarea, #kviz input, #kviz select, #kviz textarea{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+.copy-more{margin:0 0 18px}
+.copy-more>summary{cursor:pointer;font-weight:700;color:#6e1511;padding:10px 0}
+.copy-more[open]>summary{margin-bottom:8px}

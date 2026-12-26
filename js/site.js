@@ -11,13 +11,18 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var note = form.querySelector('[data-quiz-note]');
-      var what = form.querySelector('input[name="what"]:checked');
-      if (!what) { note.textContent = 'Выберите, что нужно почистить.'; return; }
+      var whats = Array.prototype.map.call(form.querySelectorAll('input[name="what"]:checked'), function (el) { return el.value; });
+      var whys = Array.prototype.map.call(form.querySelectorAll('input[name="why"]:checked'), function (el) { return el.value; });
+      if (!whats.length) { note.textContent = 'Выберите, что нужно почистить.'; return; }
       note.textContent = 'Дальше оставьте телефон и фото, если оно есть.';
       var target = document.getElementById('zayavka');
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       var item = document.querySelector('[name="item"]');
-      if (item) item.value = what.value;
+      if (item) {
+        var text = whats.join(', ');
+        if (whys.length) { var w = whys.join(', '); text += (text ? '. ' : '') + w.charAt(0).toUpperCase() + w.slice(1); }
+        item.value = text.charAt(0).toUpperCase() + text.slice(1);
+      }
     });
   });
   document.querySelectorAll('[data-form]').forEach(function (form) {
