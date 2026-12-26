@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sulgannikolaj927-sys.github.io/otkhimchistim/sitemap.xml
