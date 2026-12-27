@@ -232,6 +232,7 @@
     if (showBtn) showBtn.addEventListener('click', function () {
       finish();
       showBtn.hidden = true;
+      doneBox.focus();
     });
     if (showBtn && resetBtn) resetBtn.addEventListener('click', function () { showBtn.hidden = false; });
     window.addEventListener('resize', function () {
