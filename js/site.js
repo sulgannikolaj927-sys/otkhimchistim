@@ -22,9 +22,12 @@ document.addEventListener('DOMContentLoaded', function () {
         var text = whats.join(', ');
         if (whys.length) { var w = whys.join(', '); text += (text ? '. ' : '') + w.charAt(0).toUpperCase() + w.slice(1); }
         text = text.charAt(0).toUpperCase() + text.slice(1);
-        var old = item.value.trim();
-        if (old && old.indexOf(text) === -1) item.value = old + '. ' + text;
-        else if (!old) item.value = text;
+        var cur = item.value;
+        var prev = item.dataset.quiz || '';
+        if (prev && cur.indexOf(prev) !== -1) cur = cur.replace(prev, text);
+        else { cur = cur.trim(); cur = cur ? cur + '. ' + text : text; }
+        item.value = cur;
+        item.dataset.quiz = text;
       }
     });
   });
