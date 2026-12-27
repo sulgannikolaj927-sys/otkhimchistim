@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!whats.length) { note.textContent = 'Выберите, что нужно почистить.'; return; }
       note.textContent = 'Дальше оставьте телефон и фото, если оно есть.';
       var target = document.getElementById('zayavka');
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target) target.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' });
       var item = document.querySelector('[name="item"]');
       if (item) {
         var text = whats.join(', ');
