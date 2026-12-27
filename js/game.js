@@ -228,6 +228,12 @@
     canvas.addEventListener('pointercancel', stop);
     canvas.addEventListener('pointerleave', function () { cursor.hidden = true; });
     resetBtn.addEventListener('click', reset);
+    var showBtn = root.querySelector('[data-game-show]');
+    if (showBtn) showBtn.addEventListener('click', function () {
+      finish();
+      showBtn.hidden = true;
+    });
+    if (showBtn && resetBtn) resetBtn.addEventListener('click', function () { showBtn.hidden = false; });
     window.addEventListener('resize', function () {
       if (!beforeImg) return;
       var keep = finished;

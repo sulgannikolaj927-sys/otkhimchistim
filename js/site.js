@@ -6,6 +6,16 @@ document.addEventListener('DOMContentLoaded', function () {
       var open = nav.classList.toggle('open');
       btn.setAttribute('aria-expanded', String(open));
     });
+    function closeMenu() {
+      nav.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) closeMenu();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); btn.focus(); }
+    });
   }
   document.querySelectorAll('[data-quiz]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
@@ -39,6 +49,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var phone = form.querySelector('[name="phone"]');
       note.hidden = false;
       if (!phone.value.trim()) { note.textContent = 'Укажите телефон.'; return; }
+      if (phone.value.replace(/\D/g, '').length < 11) { note.textContent = 'Введите номер полностью: +7 (___) ___-__-__'; phone.focus(); return; }
       if (!consent.checked) { note.textContent = 'Нужно согласие на обработку персональных данных.'; return; }
       note.textContent = '';
       var msg = document.createTextNode('Онлайн-заявка скоро заработает. Позвоните или напишите: ');
@@ -47,11 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
       a.textContent = '+7 911 516-82-57';
       note.appendChild(msg);
       note.appendChild(a);
-      if (phone.value.trim()) {
-        note.appendChild(document.createTextNode('. Ваш номер: ' + phone.value.trim()));
-      } else {
-        note.appendChild(document.createTextNode('.'));
-      }
+      note.appendChild(document.createTextNode('.'));
     });
   });
 
@@ -112,18 +119,18 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   var mascot = document.querySelector('.hero-logo');
-  if (mascot && window.gsap) {
-    var move = window.gsap.quickTo(mascot, 'y', { duration: 0.45, ease: 'power2.out' });
+  if (mascot) {
     var ticking = false;
     function onScroll() {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(function () {
         var y = Math.max(-28, Math.min(28, window.scrollY * 0.06));
-        move(y);
+        mascot.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
         ticking = false;
       });
     }
+    mascot.style.transition = 'transform .45s ease-out';
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
