@@ -25,6 +25,8 @@
     var bar = root.querySelector('.game-bar');
     var resetBtn = root.querySelector('[data-game-reset]');
     var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    var lifehack = root.hasAttribute('data-lifehack');
+    var keyboardPoint = null;
     var fctx = foam.getContext('2d');
     var beforeImg = null;
     var bubbles = [];
@@ -61,7 +63,7 @@
     function setProgress(n) {
       progress = Math.max(0, Math.min(100, n));
       var shown = Math.round(progress);
-      label.textContent = 'Чисто на ' + shown + '%';
+      label.textContent = (lifehack ? 'Пройдено ' : 'Чисто на ') + shown + '%';
       fill.style.width = shown + '%';
       bar.setAttribute('aria-valuenow', String(shown));
     }
@@ -94,7 +96,7 @@
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
-      if (!reduce) spawnBubbles(x, y, radius);
+      if (!reduce && !lifehack) spawnBubbles(x, y, radius);
     }
 
     function stroke(x, y) {
@@ -228,6 +230,32 @@
     canvas.addEventListener('pointercancel', stop);
     canvas.addEventListener('pointerleave', function () { cursor.hidden = true; });
     resetBtn.addEventListener('click', reset);
+    if (lifehack) {
+      canvas.addEventListener('keydown', function (e) {
+        if (!beforeImg || finished || dissolving) return;
+        if (!keyboardPoint) keyboardPoint = { x: cssW / 2, y: cssH / 2 };
+        var stepX = Math.max(18, cssW * .09), stepY = Math.max(18, cssH * .09);
+        var handled = true;
+        if (e.key === 'ArrowLeft') keyboardPoint.x -= stepX;
+        else if (e.key === 'ArrowRight') keyboardPoint.x += stepX;
+        else if (e.key === 'ArrowUp') keyboardPoint.y -= stepY;
+        else if (e.key === 'ArrowDown') keyboardPoint.y += stepY;
+        else if (e.key === ' ' || e.key === 'Enter') { brush(keyboardPoint.x, keyboardPoint.y); check(); }
+        else handled = false;
+        if (!handled) return;
+        e.preventDefault();
+        keyboardPoint.x = Math.max(0, Math.min(cssW, keyboardPoint.x));
+        keyboardPoint.y = Math.max(0, Math.min(cssH, keyboardPoint.y));
+        cursor.hidden = false;
+        cursor.style.transform = 'translate(' + Math.max(2, Math.min(cssW - cursor.offsetWidth - 2, keyboardPoint.x - cursor.offsetWidth / 2)) + 'px,' + Math.max(2, Math.min(cssH - cursor.offsetHeight - 2, keyboardPoint.y - cursor.offsetHeight + 4)) + 'px)';
+      });
+      canvas.addEventListener('focus', function () {
+        if (!beforeImg) return;
+        if (!keyboardPoint) keyboardPoint = { x: cssW / 2, y: cssH / 2 };
+        cursor.hidden = false;
+        cursor.style.transform = 'translate(' + (keyboardPoint.x - cursor.offsetWidth / 2) + 'px,' + (keyboardPoint.y - cursor.offsetHeight + 4) + 'px)';
+      });
+    }
     var showBtn = root.querySelector('[data-game-show]');
     if (showBtn) showBtn.addEventListener('click', function () {
       finish();
